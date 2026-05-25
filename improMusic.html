@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <title>Gradi, Scale e Accordi – Chitarra</title>
+  <style>
+    :root{
+      --bg:#0f1320; --card:#171c2c; --ink:#e9edf7; --muted:#9fb0d7;
+      --accent:#53d6a2; --accent2:#7aa2ff; --warn:#ffcf66;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;
+      background:linear-gradient(160deg,#0f1320,#0b1022 60%); color:var(--ink);
+    }
+    header{padding:16px 14px 8px}
+    h1{font-size:22px; margin:0 0 6px}
+    p.sub{margin:0; color:var(--muted); font-size:14px}
+    .panel{
+      background:var(--card); margin:12px; padding:12px; border-radius:12px;
+      box-shadow:0 6px 18px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.04);
+    }
+    label{display:block; font-size:13px; color:var(--muted); margin-bottom:6px}
+    select, button{
+      width:100%; padding:12px; border-radius:10px; border:1px solid #2a324a;
+      background:#11162a; color:var(--ink); font-size:16px;
+    }
+    .row{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+    .badges{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px}
+    .badge{
+      padding:6px 10px; background:#11162a; border:1px solid #2a324a;
+      border-radius:999px; font-size:13px; color:var(--ink)
+    }
+    .grid{
+      display:grid; gap:8px; margin-top:10px;
+      grid-template-columns:repeat(7, minmax(0,1fr));
+    }
+    .cell{
+      background:#121831; border:1px solid #253158; border-radius:10px;
+      padding:10px; text-align:center; font-size:13px
+    }
+    .deg{display:block; font-weight:700; color:var(--accent)}
+    .func{display:block; color:var(--warn); font-size:11px; margin-top:2px}
+    .small{font-size:11px; color:var(--muted)}
+    .section-title{
+      margin:6px 12px 0; font-size:14px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em
+    }
+    .chips{display:flex; gap:8px; overflow:auto; padding:6px 12px 0}
+    .chip{padding:8px 12px; background:#11162a; border:1px solid #2a324a; border-radius:12px; white-space:nowrap; font-size:13px}
+    .kbd{font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:12px; color:var(--accent2)}
+    .hint{color:var(--muted); font-size:12px; margin-top:8px; line-height:1.3}
+    .footer{color:#93a2c9; font-size:12px; text-align:center; padding:12px}
+    .progressions{display:grid; gap:8px}
+    .prog{
+      background:#121831; border:1px solid #253158; border-radius:10px; padding:10px; font-size:14px
+    }
+    .prog .name{color:var(--accent2); font-weight:700}
+    .prog .seq{margin-top:4px}
+    .pill{display:inline-block; padding:3px 8px; margin:2px 4px 0 0; background:#0e1530; border:1px solid #27325a; border-radius:999px; font-size:12px}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Scale, Gradi e Accordi</h1>
+    <p class="sub">Scegli tonalità e modo per vedere note, funzioni armoniche, triadi/quadriadi e progressioni utili sulla chitarra.</p>
+  </header>
+
+  <div class="panel">
+    <div class="row">
+      <div>
+        <label for="key">Tonalità</label>
+        <select id="key"></select>
+      </div>
+      <div>
+        <label for="mode">Modo</label>
+        <select id="mode">
+          <option value="major">Maggiore (Ionico)</option>
+          <option value="minor">Minore naturale (Eolio)</option>
+          <option value="dorian">Dorio</option>
+          <option value="mixolydian">Misolidio</option>
+          <option value="lydian">Lidio</option>
+          <option value="phrygian">Frigio</option>
+          <option value="locrian">Locrio</option>
+        </select>
+      </div>
+    </div>
+    <div class="badges" id="meta"></div>
+  </div>
+
+  <div class="section-title">Note della scala</div>
+  <div class="panel">
+    <div class="grid" id="notes"></div>
+    <div class="hint">
+      Intervalli maggiori: T-T-S-T-T-T-S (T=tono, S=semitono). Minore naturale: T-S-T-T-S-T-T.
+    </div>
+  </div>
+
+  <div class="section-title">Gradi, funzioni, triadi e 7</div>
+  <div class="panel">
+    <div class="grid" id="degrees"></div>
+    <div class="hint">
+      Simboli: M = maggiore, m = minore, dim = diminuito, ø7 = semidiminuito, 7 = dominante.
+    </div>
+  </div>
+	<div class="section-title">Accordi chitarra (triadi aperte)</div>
+	  <div class="chips" id="guitarVoicings"></div>
+	  <div class="panel">
+		<div class="hint">
+		  Le sigle mostrano qualità d’accordo; diteggiature variano. Ricorda power chord (1–5) per neutralità tonale.
+		</div>
+	  </div>
+
+	  <div class="footer">
+		Suggerimento: in Maggiore prova I–V–vi–IV o ii–V–I; in Minore prova i–VI–VII o i–iv–V (armonizzando con V7).
+	  </div>
+  <div class="section-title">Progressioni veloci</div>
+  <div class="panel">
+    <div class="progressions" id="progs"></div>
+    <div class="hint">
+      Usa il capotasto per trasporre rapidamente. Esempio: Progressione in C con capotasto al 2° tasto → suona come D.
+    </div>
+  </div>
+
+  
+
+<script>
+  // Nomi delle note con diesis/bemolle (sistema italiano)
+  const KEYS = [
+    "C","G","D","A","E","B","F#","C#",
+    "F","Bb","Eb","Ab","Db","Gb","Cb"
+  ];
+
+  const NOTE_SHARP = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+  const NOTE_FLAT  = ["C","Db","D","Eb","E","F","Gb","G","Ab","A","Bb","B"];
+
+  // Qualità diatoniche per i modi (triadi e 7)
+  const MODES = {
+    major: {
+      name:"Maggiore (Ionico)",
+      steps:[2,2,1,2,2,2,1],
+      roman:["I","ii","iii","IV","V","vi","vii°"],
+      triad:["M","m","m","M","M","m","dim"],
+      seventh:["maj7","m7","m7","maj7","7","m7","m7b5"],
+      functions:["Tonica","Sottodominante","Tonica","Sottodominante","Dominante","Tonica","Dominante"]
+    },
+    minor: {
+      name:"Minore naturale (Eolio)",
+      steps:[2,1,2,2,1,2,2],
+      roman:["i","ii°","III","iv","v","VI","VII"],
+      triad:["m","dim","M","m","m","M","M"],
+      seventh:["m7","m7b5","maj7","m7","m7","maj7","7"],
+      functions:["Tonica","Dominante","Tonica","Sottodominante","Dominante","Tonica","Dominante"]
+    },
+    dorian: {
+      name:"Dorio",
+      steps:[2,1,2,2,2,1,2],
+      roman:["i","ii","bIII","IV","v","vi°","bVII"],
+      triad:["m","m","M","M","m","dim","M"],
+      seventh:["m7","m7","maj7","7?","m7","m7b5","7"], // IV può essere maj7 o 6; pratica: IVmaj7
+      functions:["Tonica","Sottodominante","Tonica","Sottodominante","Dominante","Dominante","Sottodominante"]
+    },
+    mixolydian: {
+      name:"Misolidio",
+      steps:[2,2,1,2,2,1,2],
+      roman:["I","ii","iii°","IV","v","vi","bVII"],
+      triad:["M","m","dim","M","m","m","M"],
+      seventh:["7","m7","m7b5","maj7","m7","m7","maj7"],
+      functions:["Tonica","Sottodominante","Dominante","Sottodominante","Dominante","Tonica","Sottodominante"]
+    },
+    lydian: {
+      name:"Lidio",
+      steps:[2,2,2,1,2,2,1],
+      roman:["I","II","iii","#iv°","V","vi","vii"],
+      triad:["M","M","m","dim","M","m","m"],
+      seventh:["maj7","#11?","m7","m7b5","7","m7","m7"], // Indicazione #11 per colore
+      functions:["Tonica","Sottodominante","Tonica","Dominante","Dominante","Tonica","Dominante"]
+    },
+    phrygian: {
+      name:"Frigio",
+      steps:[1,2,2,2,1,2,2],
+      roman:["i","bII","bIII","iv","v°","bVI","bVII"],
+      triad:["m","M","M","m","dim","M","M"],
+      seventh:["m7","maj7","7?","m7","m7b5","maj7","7"],
+      functions:["Tonica","Sottodominante","Tonica","Sottodominante","Dominante","Tonica","Dominante"]
+    },
+    locrian: {
+      name:"Locrio",
+      steps:[1,2,2,1,2,2,2],
+      roman:["i°","bII","biii","iv","bV","bVI","bvii"],
+      triad:["dim","M","m","m","dim","M","m"],
+      seventh:["m7b5","maj7","m7","m7","m7b5","maj7","m7"],
+      functions:["Dominante","Sottodominante","Tonica","Sottodominante","Dominante","Tonica","Dominante"]
+    }
+  };
+
+  // Progressioni tipiche per ogni modo (in gradi)
+  const MODE_PROGRESSIONS = {
+    major: [
+      {name:"Pop universale", seq:["I","V","vi","IV"]},
+      {name:"Cadenza classica", seq:["ii","V","I"]},
+      {name:"Rock 50s", seq:["I","vi","IV","V"]},
+      {name:"Folk / Singer", seq:["I","IV","V"]},
+      {name:"Soft pop", seq:["I","V","iii","vi"]}
+    ],
+    minor: [
+      {name:"Minore naturale", seq:["i","VII","VI","VII"]},
+      {name:"Minore pop", seq:["i","VI","III","VII"]},
+      {name:"i–iv–V (V armon.)", seq:["i","iv","V"]},
+      {name:"Andalusian feel", seq:["i","bVII","bVI","V"]}
+    ],
+    dorian: [
+      {name:"Groove dorico", seq:["i","IV","v","i"]},
+      {name:"Modal vamp", seq:["i","bVII"]},
+      {name:"Funk dorico", seq:["i","ii","IV","i"]}
+    ],
+    mixolydian: [
+      {name:"Rock mixo", seq:["I","bVII","IV"]},
+      {name:"Blues rock", seq:["I","IV","V"]},
+      {name:"Country", seq:["I","V","IV","I"]}
+    ],
+    lydian: [
+      {name:"Pad sognante", seq:["I","II","V","I"]},
+      {name:"Pop lidio", seq:["I","II","vi","I"]}
+    ],
+    phrygian: [
+      {name:"Flamenco-like", seq:["i","bII","bVII","i"]},
+      {name:"Dark modal", seq:["i","bVI","bII","i"]}
+    ],
+    locrian: [
+      {name:"Texture", seq:["i°","bII","bvii","i°"]}
+    ]
+  };
+
+  // Voicings chitarra rapidi (sigle comuni)
+  const GUITAR_VOICINGS = [
+    "C  x32010", "Cmaj7 x32000", "C7 x32310", "Cm x35543", "Cm7 x35343",
+    "D  xx0232", "Dmaj7 xx0222", "D7 xx0212", "Dm xx0231", "Dm7 xx0211",
+    "E  022100", "Emaj7 021100", "E7 020100", "Em 022000", "Em7 022030",
+    "F  133211", "Fmaj7 xx3210", "F7 131211", "Fm 133111", "Fm7 131111",
+    "G  320003", "G7 320001", "Gmaj7 320002", "Gm 355333", "Gm7 353333",
+    "A  x02220", "Amaj7 x02120", "A7 x02020", "Am x02210", "Am7 x02010",
+    "B  x24442", "B7 x21202", "Bmaj7 x24342", "Bm x24432", "Bm7 x24232"
+  ];
+
+  // Utility: scegli enharmonico corretto per la tonalità
+  function prefersFlats(key){
+    return ["F","Bb","Eb","Ab","Db","Gb","Cb"].includes(key);
+  }
+
+  function rotate(arr, n){ return arr.slice(n).concat(arr.slice(0,n)); }
+
+  function scaleFrom(key, steps, useFlats){
+    const base = useFlats ? NOTE_FLAT : NOTE_SHARP;
+    const idx = base.indexOf(key.includes("b")||key.includes("#") ? key : key);
+    // se la chiave non esiste nella lista scelta (es. F# con flats), passiamo all'altra
+    const pool = idx === -1 ? (useFlats?NOTE_SHARP:NOTE_FLAT) : base;
+    const i0 = pool.indexOf(key);
+    let notes = [pool[i0]];
+    let i = i0;
+    steps.forEach(s=>{
+      i = (i + s) % 12;
+      notes.push(pool[i]);
+    });
+    notes.pop(); // rimuove ottava
+    // Correggi duplicazioni di lettera usando uno schema per gradi (A B C D E F G)
+    // Semplificazione pratica per chitarra: accetta enharmonici così come sono.
+    return notes;
+  }
+
+  function chordFromScale(scale, degree, quality){
+    // Triade/quadriade a partire dalla scala (stack di terze diatoniche)
+    const i = degree % 7;
+    const n1 = scale[i];
+    const n2 = scale[(i+2)%7];
+    const n3 = scale[(i+4)%7];
+    return { triad:`${n1}${symTriad(quality)}`, notes:[n1,n2,n3] };
+  }
+
+  function chord7FromScale(scale, degree, q7){
+    const i = degree % 7;
+    const n1 = scale[i];
+    const n2 = scale[(i+2)%7];
+    const n3 = scale[(i+4)%7];
+    const n4 = scale[(i+6)%7];
+    return { seventh:`${n1}${sym7(q7)}`, notes:[n1,n2,n3,n4] };
+  }
+
+  function symTriad(q){
+    if(q==="M") return "";
+    if(q==="m") return "m";
+    if(q==="dim") return "dim";
+    return "";
+  }
+  function sym7(q){
+    // Normalizza scrittura
+    if(q==="maj7") return "maj7";
+    if(q==="m7") return "m7";
+    if(q==="7") return "7";
+    if(q==="m7b5") return "m7♭5";
+    if(q==="#11?") return "maj7(#11)";
+    return q;
+  }
+
+  function toRomanList(mode){ return MODES[mode].roman; }
+
+  function build(){
+    const key = document.getElementById("key").value;
+    const mode = document.getElementById("mode").value;
+    const m = MODES[mode];
+
+    const useFlats = prefersFlats(key);
+    const scale = scaleFrom(key, m.steps, useFlats);
+
+    // Meta badges
+    const meta = document.getElementById("meta");
+    meta.innerHTML = "";
+    [
+      {t:"Tonalità", v:key},
+      {t:"Modo", v:m.name},
+      {t:"Pattern intervalli", v:m.steps.map(x=>x===2?"T":"S").join("–")}
+    ].forEach(x=>{
+      const b=document.createElement("div");
+      b.className="badge";
+      b.textContent = `${x.t}: ${x.v}`;
+      meta.appendChild(b);
+    });
+
+    // Note della scala
+    const notes = document.getElementById("notes");
+    notes.innerHTML = "";
+    scale.forEach((n,i)=>{
+      const c = document.createElement("div");
+      c.className="cell";
+      const deg = document.createElement("span");
+      deg.className="deg";
+      deg.textContent = ["I","II","III","IV","V","VI","VII"][i];
+      const nt = document.createElement("div");
+      nt.textContent = n;
+      c.appendChild(deg); c.appendChild(nt);
+      notes.appendChild(c);
+    });
+
+    // Gradi/accordi
+    const degrees = document.getElementById("degrees");
+    degrees.innerHTML = "";
+    for(let i=0;i<7;i++){
+      const tri = chordFromScale(scale,i,m.triad[i]).triad;
+      const sev = chord7FromScale(scale,i,m.seventh[i]).seventh;
+      const cell = document.createElement("div");
+      cell.className="cell";
+      const r = document.createElement("span");
+      r.className="deg";
+      r.textContent = m.roman[i];
+      const f = document.createElement("span");
+      f.className="func";
+      f.textContent = m.functions[i];
+      const t = document.createElement("div");
+      t.innerHTML = `<span class="kbd">${tri}</span>`;
+      const s = document.createElement("div");
+      s.innerHTML = `<span class="kbd">${sev}</span>`;
+      const sm = document.createElement("div");
+      sm.className="small";
+      sm.textContent = "triade / 7";
+      cell.appendChild(r); cell.appendChild(f); cell.appendChild(t); cell.appendChild(s); cell.appendChild(sm);
+      degrees.appendChild(cell);
+    }
+
+    // Progressioni
+    const progs = document.getElementById("progs");
+    progs.innerHTML = "";
+    (MODE_PROGRESSIONS[mode]||[]).forEach(p=>{
+      const box = document.createElement("div"); box.className="prog";
+      const name = document.createElement("div"); name.className="name"; name.textContent = p.name;
+      const seq = document.createElement("div"); seq.className="seq";
+      // Traduci gradi in accordi reali
+      const rom = m.roman;
+      const mapped = p.seq.map(sym=>{
+        // trova indice del grado ignorando maiuscole/minuscole e simboli
+        const idx = rom.findIndex(r=>r.replace(/[^ivIVb#°]/g,"").toLowerCase()===sym.replace(/[^ivIVb#°]/g,"").toLowerCase());
+        if(idx<0) return sym;
+        const tri = chordFromScale(scale, idx, m.triad[idx]).triad;
+        return tri;
+      });
+      seq.innerHTML = mapped.map(ch=>`<span class="pill">${ch}</span>`).join("");
+      box.appendChild(name); box.appendChild(seq);
+      progs.appendChild(box);
+    });
+
+    // Voicings chitarra
+    const gv = document.getElementById("guitarVoicings");
+    gv.innerHTML = "";
+    GUITAR_VOICINGS.forEach(v=>{
+      const c = document.createElement("div"); c.className="chip"; c.textContent=v;
+      gv.appendChild(c);
+    });
+  }
+
+  // Popola select tonalità
+  function initKeys(){
+    const sel = document.getElementById("key");
+    KEYS.forEach(k=>{
+      const o=document.createElement("option"); o.value=k; o.textContent=k;
+      sel.appendChild(o);
+    });
+    sel.value="C";
+  }
+
+  document.getElementById("mode").addEventListener("change", build);
+
+  // Inizializza
+  initKeys();
+  document.getElementById("key").addEventListener("change", build);
+  build();
+</script>
+</body>
+</html>
